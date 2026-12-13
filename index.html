@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виховна година: Пам’ять ЧАЕС, Енергозбереження, Здоров’я та Безпека на залізниці</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        royal: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            500: '#4F46E5',
+                            600: '#4338CA',
+                            800: '#3730A3',
+                            900: '#1E1B4B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+
+        /* Плавна поява контенту */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Анімація спливаючих елементів */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        /* Інтерактивні картки */
+        .interactive-card {
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.14);
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Спливаючі повідомлення (Toast) замість alert() -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Шапка сервісу -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm py-3 px-4 md:px-6 shrink-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-sky-600 to-amber-500 flex items-center justify-center text-2xl md:text-3xl shadow-md">
+                    🛡️
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg md:text-xl lg:text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                        Пам’ять ЧАЕС, <span class="text-indigo-600">Енергозбереження, Здоров’я та Безпека</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-500 font-medium">Дистанційна виховна година • Інтерактивний практикум</p>
+                </div>
+            </div>
+
+            <!-- Лічильники прогресу -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-50 text-amber-800 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl font-bold text-sm md:text-base border-2 border-amber-200 shadow-sm flex items-center gap-1.5">
+                    <span>⚡</span>
+                    <span>Челенджі: <span id="challenges-display">0</span>/9</span>
+                </div>
+                <div class="bg-indigo-50 text-indigo-800 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl font-bold text-sm md:text-base border-2 border-indigo-200 shadow-sm flex items-center gap-1.5">
+                    <span>🏆</span>
+                    <span>Вікторина: <span id="score-display">0</span>/12</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний робочий простір -->
+    <div class="max-w-7xl mx-auto w-full flex-grow flex flex-col md:flex-row gap-3 md:gap-6 p-3 md:p-6 overflow-hidden">
+        
+        <!-- Бічна навігація -->
+        <aside class="w-full md:w-1/3 lg:w-1/4 shrink-0 overflow-x-auto md:overflow-y-auto bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-2.5 md:p-4 flex flex-row md:flex-col gap-2" id="nav-container">
+            <!-- Кнопки навігації генеруються динамічно -->
+        </aside>
+
+        <!-- Область основного контенту -->
+        <main class="w-full md:w-2/3 lg:w-3/4 bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-6 md:p-9 overflow-y-auto relative" id="content-area">
+            <!-- Контент активного блоку генерується динамічно -->
+        </main>
+    </div>
+
+    <script>
+        // =========================================================================
+        // ГЛОБАЛЬНИЙ СТАН ДОДАТКУ (зберігається між перемиканнями вкладок)
+        // =========================================================================
+        let activeBlockId = 1;
+        let score = 0;
+        const completedChallenges = new Set(); // c1..c9
+        const answeredQuizzes = new Map();     // quizId -> { selectedIdx, isCorrect, reason }
+
+        // -------------------------------------------------------------------------
+        // БЛОК 1: ДЕНЬ ВШАНУВАННЯ ЛІКВІДАТОРІВ ЧАЕС (14 грудня)
+        // -------------------------------------------------------------------------
+        const chornobylCases = [
+            {
+                situation: "Чому саме 14 грудня в Україні відзначають День вшанування учасників ліквідації наслідків аварії на Чорнобильській АЕС?",
+                optionA: "Цього дня у 1986 році було офіційно завершено будівництво захисного саркофага («Укриття») над 4-м енергоблоком ЧАЕС",
+                optionB: "Цього дня було відкрито перший туристичний маршрут до Прип’яті",
+                isAFirst: true,
+                explanation: "14 грудня 1986 року державна комісія прийняла в експлуатацію комплекс захисних споруд — об’єкт «Укриття», що зупинило подальше поширення радіації."
+            },
+            {
+                situation: "Хто першими прийняв на себе смертельно небезпечний удар радіації в ніч на 26 квітня 1986 року?",
+                optionA: "Працівники чергової зміни станції та бійці пожежної охорони, які гасили вогонь на даху реакторного залу",
+                optionB: "Іноземні спостерігачі, які приїхали через місяць",
+                isAFirst: true,
+                explanation: "Пожежники та персонал ЧАЕС працювали без спеціального захисту, не давши вогню перекинутися на інші енергоблоки станції."
+            },
+            {
+                situation: "Скільки приблизно людей із різних куточків України та інших країн брали участь у ліквідації наслідків аварії на ЧАЕС?",
+                optionA: "Близько 500 осіб",
+                optionB: "Понад 600 тисяч ліквідаторів: інженерів, військових, шахтарів, медиків, водіїв і будівельників",
+                isAFirst: false,
+                explanation: "Понад 600 000 фахівців ціною власного здоров’я та життя зупинили невидиму радіаційну загрозу."
+            },
+            {
+                situation: "Який головний урок для людства залишила Чорнобильська катастрофа та подвиг ліквідаторів?",
+                optionA: "Абсолютна відповідальність за ядерну безпеку, чесність інформації та вдячність тим, хто захищає життя людей",
+                optionB: "Відмова від будь-яких наукових досліджень",
+                isAFirst: true,
+                explanation: "Чорнобиль навчив світ, що технічний прогрес неможливий без суворої безпеки, культури відповідальності та поваги до людського життя."
+            }
+        ];
+        let chornobylIndex = 0;
+        let chornobylScore = 0;
+        let chornobylFinished = false;
+        let chornobylLastFeedback = "";
+
+        // Челендж 2: Слово-шифр вдячності (ЛІКВІДАТОР)
+        const targetWordChornobyl = "ЛІКВІДАТОР";
+        const scrambledChornobyl = ['К', 'А', 'Л', 'І', 'Т', 'В', 'Р', 'Д', 'І', 'О'];
+        let currentScramble = "";
+        let usedScrambleIndices = [];
+        let scrambleSolved = false;
+
+        // -------------------------------------------------------------------------
+        // БЛОК 2: ВСЕСВІТНІЙ ДЕНЬ ЕНЕРГОЗБЕРЕЖЕННЯ
+        // -------------------------------------------------------------------------
+        const energyItems = [
+            { id: 'e1', icon: '💡', name: 'Замінити лампи розжарювання на LED', smart: true, note: 'LED-лампи споживають у 8–10 разів менше електроенергії та служать роками!' },
+            { id: 'e2', icon: '🔌', name: 'Вимикати прилади та зарядки з розетки', smart: true, note: 'Режим очікування («standby») і підключені зарядні пристрої непомітно витрачають енергію.' },
+            { id: 'e3', icon: '🪟', name: 'Тримати вікно на мікропровітрюванні при увімкненому обігрівачі', smart: false, note: 'Так ми опалюємо вулицю! Краще провітрювати кімнату інтенсивно, але коротко (5–7 хвилин).' },
+            { id: 'e4', icon: '🍲', name: 'Накривати каструлю кришкою під час готування', smart: true, note: 'Кришка зберігає тепло і зменшує витрату електроенергії чи газу до 30%!' },
+            { id: 'e5', icon: '🌡️', name: 'Не затуляти батареї щільними шторами чи меблями', smart: true, note: 'Вільна циркуляція теплого повітря робить кімнату теплішою без додаткового обігріву.' },
+            { id: 'e6', icon: '🧊', name: 'Ставити гарячу їжу одразу в холодильник', smart: false, note: 'Компресор холодильника працюватиме на межі потужності, витрачаючи значно більше світла.' },
+            { id: 'e7', icon: '🫧', name: 'Прати одяг при 30–40°C замість 90°C, коли немає складних плям', smart: true, note: 'До 80% енергії пральна машина витрачає саме на нагрівання води!' },
+            { id: 'e8', icon: '☀️', name: 'Використовувати денне світло та вимикати світло, виходячи з кімнати', smart: true, note: 'Проста звичка гасити світло за собою суттєво розвантажує енергосистему.' },
+            { id: 'e9', icon: '🫖', name: 'Кип’ятити повний електрочайник заради однієї чашки чаю', smart: false, note: 'Наливай у чайник стільки води, скільки потрібно зараз — це економить і світло, і час.' }
+        ];
+        const selectedEnergyIds = new Set();
+
+        // Челендж 4: Симулятор розумного енергоспоживання (100 кВт·год)
+        let energyHeat = 40;
+        let energyAppliances = 35;
+        let energyWaste = 25;
+        let energyPlanFeedback = "";
+
+        // -------------------------------------------------------------------------
+        // БЛОК 3: ПРОФІЛАКТИКА ТЮТЮНОКУРІННЯ, НІКОТИНУ ТА АЛКОГОЛЮ
+        // -------------------------------------------------------------------------
+        const healthMyths = [
+            {
+                statement: "«Електронні сигарети та вейпи — це просто нешкідлива ароматна пара без наслідків для легень».",
+                isTruth: false,
+                explanation: "Небезпечний міф! Аерозоль вейпів містить нікотин, пропіленгліколь, гліцерин, формальдегід та важкі метали. Вони викликають запалення легень (хворобу EVALI) і швидку залежність."
+            },
+            {
+                statement: "«Нікотинові паучі (снюси) без диму так само викликають сильну залежність і шкодять серцю та яснам».",
+                isTruth: true,
+                explanation: "Правда! У таких виробах доза нікотину часто перевищує вміст у звичайній сигареті, що викликає спазм судин, тахікардію, нудоту та ураження слизової рота."
+            },
+            {
+                statement: "«Підлітковий мозок формує нікотинову та алкогольну залежність значно швидше, ніж мозок дорослої людини».",
+                isTruth: true,
+                explanation: "Правда! До 21–25 років нервова система активно розвивається, тому нікотин і алкоголь втручаються в центри пам’яті, емоцій та самоконтролю набагато агресивніше."
+            },
+            {
+                statement: "«Слабоалкогольні напої та енергетики з алкоголем не шкодять організму, якщо пити їх у компанії».",
+                isTruth: false,
+                explanation: "Небезпечний міф! Будь-який алкоголь містить етанол — токсичну речовину для печінки, мозку та серця, а поєднання з кофеїном створює подвійне навантаження на серцево-судинну систему."
+            },
+            {
+                statement: "«Відмова від нікотину й алкоголю зберігає не лише здоров’я і спортивну витривалість, а й свободу власних рішень та фінанси».",
+                isTruth: true,
+                explanation: "Абсолютна правда! Справжня дорослість і сила характеру — керувати своїм життям самостійно, без хімічних «милиць» і маніпуляцій."
+            }
+        ];
+        let mythIndex = 0;
+        let mythScore = 0;
+        let mythFinished = false;
+        let mythLastFeedback = "";
+
+        // Челендж 6: Тренажер впевненої відмови («Як сказати НІ?»)
+        const refusalAnswers = {
+            r1: null,
+            r2: null,
+            r3: null
+        };
+
+        // -------------------------------------------------------------------------
+        // БЛОК 4: ПРАВИЛА ПОВЕДІНКИ НА ЗАЛІЗНИЦІ (за матеріалами скріншоту)
+        // -------------------------------------------------------------------------
+        const railwayCases = [
+            {
+                situation: "Ти підходиш до пішохідного переходу через залізничні колії, слухаючи музику в навушниках і переглядаючи повідомлення в телефоні. Яка дія є обов’язковою?",
+                goodChoice: "Зупинитися перед переходом, зняти навушники, прибрати телефон і подивитися в обидва боки",
+                badChoice: "Швидко перебігти колії в навушниках, бо здається, що потяга не чути",
+                isGoodFirst: true,
+                explanation: "За правилами пам’ятки: перед переходом колій обов’язково зупинися, зніми навушники, прибери телефон і переконайся у відсутності потяга!"
+            },
+            {
+                situation: "На залізничному переїзді горить червоний сигнал світлофора й опущений шлагбаум, але потяга ще не видно. Як правильно вчинити?",
+                goodChoice: "Зупинитися та дочекатися дозволу — переходити колії при червоному сигналі або опущеному шлагбаумі суворо заборонено!",
+                badChoice: "Обійти шлагбаум, поки поїзд ще далеко",
+                isGoodFirst: true,
+                explanation: "Швидкісний потяг долає сотні метрів за лічені секунди, а його гальмівний шлях становить до 1 кілометра!"
+            },
+            {
+                situation: "Хтось із знайомих пропонує залізти на дах вантажного вагона на станції, щоб зробити ефектне фото. Чому це смертельно небезпечно?",
+                goodChoice: "Контактні проводи перебувають під високою напругою — ураження електричним струмом відбувається навіть без дотику до проводу!",
+                badChoice: "Якщо не торкатися проводів руками, на даху вагона цілком безпечно",
+                isGoodFirst: true,
+                explanation: "Електрична дуга на залізниці виникає на відстані до 2 метрів від контактного проводу! Залазити на вагони й опори категорично заборонено."
+            },
+            {
+                situation: "Під час переходу через колії у тебе випав із кишені навушник або зошит, а вдалині вже з’явився поїзд. Твої дії?",
+                goodChoice: "У жодному разі не затримуватися на коліях і не повертатися за забутими речами — негайно вийти в безпечну зону!",
+                badChoice: "Повернутися назад на рейки, щоб швидко підняти річ перед потягом",
+                isGoodFirst: true,
+                explanation: "Твоє життя — найбільша цінність! Пам’ятка наголошує: не затримуйся на коліях і не повертайся за забутими речами."
+            },
+            {
+                situation: "Поблизу залізничної колії ти побачив обірваний електричний провід або покинутий підозрілий рюкзак. Як діяти?",
+                goodChoice: "Відійти на безпечну відстань, не торкатися предмета чи проводу, повідомити дорослих і зателефонувати 101, 102 або 112",
+                badChoice: "Підійти ближче, щоб роздивитися рюкзак або відсунути провід палицею",
+                isGoodFirst: true,
+                explanation: "Будь-які предмети, що контактують із проводами, проводять струм, а підозрілий рюкзак може бути вибухонебезпечним. Відійди й виклич служби!"
+            }
+        ];
+        let railwayIndex = 0;
+        let railwayScore = 0;
+        let railwayFinished = false;
+        let railwayLastFeedback = "";
+
+        // Челендж 8: Диспетчер екстрених служб (101, 102, 103, 112)
+        const emergencyScenarios = [
+            {
+                id: 'em1',
+                title: 'Ситуація №1: Обірваний електричний провід або задимлення на залізничній інфраструктурі',
+                options: ['101 (ДСНС)', '103 (Швидка)', 'Не дзвонити'],
+                correctIdx: 0,
+                note: '101 — Рятувальники ДСНС! Відійди на безпечну відстань, не наближайся до проводу та повідом дорослих і рятувальників.'
+            },
+            {
+                id: 'em2',
+                title: 'Ситуація №2: Підозрілий безхазяйний рюкзак або пакунок на пероні чи поблизу колій',
+                options: ['103 (Швидка)', '102 (Поліція) або 112', 'Відкрити рюкзак'],
+                correctIdx: 1,
+                note: '102 — Поліція (або 112 — Єдиний номер екстреної допомоги)! Категорично заборонено торкатися сторонніх предметів.'
+            },
+            {
+                id: 'em3',
+                title: 'Ситуація №3: Людина травмувалася на залізниці та потребує невідкладної медичної допомоги',
+                options: ['103 (Швидка допомога) та 112', 'Самостійно тягнути під контактним проводом', 'Пройти повз'],
+                correctIdx: 0,
+                note: '103 — Швидка допомога (та 112)! Якщо людина потрапила під дію струму — не торкайся її самостійно, спершу виклич служби та повідом працівників станції.'
+            }
+        ];
+        const emergencyResults = { em1: null, em2: null, em3: null };
+
+        // -------------------------------------------------------------------------
+        // БЛОК 5: СТІНА СВІДОМОГО ВИБОРУ ТА БЕЗПЕКИ (Челендж 9)
+        // -------------------------------------------------------------------------
+        const wallCards = [
+            {
+                category: "🕯️ Пам’ять ЧАЕС (14 грудня)",
+                badge: "🕯️",
+                author: "Олена, 8-А",
+                text: "Низький уклін ліквідаторам ЧАЕС! Пам’ятаємо їхню мужність і відповідальність перед майбутніми поколіннями."
+            },
+            {
+                category: "💡 Енергозбереження",
+                badge: "💡",
+                author: "Максим, 8-Б",
+                text: "Моя енергозвичка: завжди вимикаю світло за собою, не залишаю зарядки в розетках і допомагаю берегти тепло вдома!"
+            },
+            {
+                category: "🛡️ Здоровий вибір",
+                badge: "🛡️",
+                author: "Софія, 8-А",
+                text: "Обираю спорт, чисте повітря і вільний розум без вейпів, нікотину та алкоголю. Моє здоров’я — моя сила!"
+            },
+            {
+                category: "🚆 Безпека на залізниці",
+                badge: "🚆",
+                author: "Артем, 8-Б",
+                text: "Біля колій завжди знімаю навушники, ховаю телефон і переходжу лише по переходу на зелений сигнал. Життя — найцінніше!"
+            }
+        ];
+
+        // =========================================================================
+        // ДОПОМІЖНІ ФУНКЦІЇ (Сповіщення, прогрес, копіювання)
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 text-white border-emerald-400'
+                : type === 'warning'
+                ? 'bg-amber-500 text-slate-950 border-amber-300'
+                : 'bg-indigo-600 text-white border-indigo-400';
+
+            toast.className = `px-5 py-3 rounded-2xl border-2 shadow-xl font-bold text-sm md:text-base pop-in pointer-events-auto max-w-xs sm:max-w-sm ${colors}`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function markChallengeComplete(challengeId, title) {
+            if (!completedChallenges.has(challengeId)) {
+                completedChallenges.add(challengeId);
+                document.getElementById('challenges-display').innerText = completedChallenges.size;
+                renderNav();
+                showToast(`⚡ Челендж виконано: «${title}»!`, 'success');
+            }
+        }
+
+        function copyTextFallback(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('📋 Текст скопійовано! Можеш надіслати його в чат класу.', 'info');
+            } catch (err) {
+                showToast('Не вдалося скопіювати текст автоматично.', 'warning');
+            }
+        }
+
+        // =========================================================================
+        // ОПИС ТЕМАТИЧНИХ БЛОКІВ (ВКЛАДОК)
+        // =========================================================================
+        const blocks = [
+            {
+                id: 1,
+                title: "1. Подвиг ліквідаторів ЧАЕС",
+                subtitle: "14 грудня • День пам’яті",
+                icon: "🕯️",
+                challenges: ['c1', 'c2'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider">14 грудня • День вшанування ліквідаторів ЧАЕС</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold uppercase tracking-wider">Пам’ять і вдячність</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            🕯️ Чорнобиль: мужність, що врятувала світ
+                        </h2>
+
+                        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 md:p-8 rounded-3xl border-2 border-amber-400/60 mb-8 shadow-lg">
+                            <p class="text-base md:text-lg text-slate-100 leading-relaxed mb-3">
+                                <b>14 грудня</b> в Україні вшановують учасників ліквідації наслідків аварії на Чорнобильській АЕС. Саме цього дня у <b>1986 році</b> було офіційно завершено будівництво захисного саркофага (об’єкта <b>«Укриття»</b>) над зруйнованим 4-м енергоблоком.
+                            </p>
+                            <p class="text-sm md:text-base text-amber-200 leading-relaxed">
+                                Понад <b>600 тисяч</b> пожежників, інженерів, військових, шахтарів, медиків та будівельників стали живим щитом на шляху радіаційної стихії. Їхній подвиг нагадує кожному поколінню: мирний атом вимагає найвищої відповідальності, професіоналізму та бережливого ставлення до планети.
+                            </p>
+                        </div>
+
+                        <!-- Інтерактивні картки фактів -->
+                        <div class="bg-slate-50 p-5 md:p-7 rounded-3xl border-2 border-slate-200 mb-8">
+                            <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-2 text-center">📜 Сторінки пам’яті Чорнобиля</h3>
+                            <p class="text-sm md:text-base text-slate-500 text-center mb-5">Натисни на кожну картку, щоб відкрити історичний факт:</p>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                ${generateFactCard('ch1', '🔥 26 квітня 1986 — Перший бій', 'О 01:23 ночі стався вибух на 4-му енергоблоці ЧАЕС. Першими на місце прибули караули воєнізованої пожежної охорони на чолі з Володимиром Правиком та Віктором Кібенком. Ціною життя вони не допустили поширення вогню на 3-й енергоблок.')}
+                                ${generateFactCard('ch2', '🏗️ 14 грудня 1986 — Об’єкт «Укриття»', 'У надскладних радіаційних умовах за рекордні 206 днів було зведено унікальну захисну споруду — саркофаг, який ізолював зруйнований реактор і захистив Україну та Європу від радіоактивного пилу.')}
+                                ${generateFactCard('ch3', '🛡️ Новий безпечний конфайнмент', 'У 2016–2019 роках над старим саркофагом насунули гігантську захисну Арку (НБК) заввишки 108 метрів, розраховану на 100 років радіаційної безпеки.')}
+                                ${generateFactCard('ch4', '🌿 Уроки для нашого майбутнього', 'Чорнобильська зона відчуження сьогодні — це місце пам’яті, наукових досліджень та заповідник природи, який застерігає людство від недбалості й безвідповідальності.')}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 1: Естафета знань про подвиг ліквідаторів -->
+                        <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-400 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">🧭 Челендж 1: Хроніка мужності ліквідаторів</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c1') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c1') ? '✅ Виконано' : `Питання ${Math.min(chornobylIndex + 1, chornobylCases.length)} з ${chornobylCases.length}`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-indigo-200 mb-5">Перевір свої знання про історію Чорнобиля та подвиг людей, які приборкали атома:</p>
+
+                            <div>
+                                ${renderChornobylInner()}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 2: Слово-шифр вдячності -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-indigo-500 shadow-xl text-center">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">🧩 Челендж 2: Слово шани героям Чорнобиля</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c2') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c2') ? '✅ Розшифровано' : '10 літер'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-indigo-200 mb-6">
+                                Збери з переплутаних літер слово, яким називають кожного учасника ліквідації наслідків аварії на ЧАЕС:
+                            </p>
+
+                            <div class="flex justify-center mb-6 overflow-x-auto py-2">
+                                <div class="text-xl sm:text-3xl md:text-4xl font-black tracking-[0.2em] text-amber-300 bg-slate-950 py-4 px-5 rounded-2xl shadow-inner border-2 border-indigo-800 whitespace-nowrap">
+                                    ${currentScramble.padEnd(targetWordChornobyl.length, '_').split('').join(' ')}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-center gap-2 md:gap-2.5 mb-5 max-w-2xl mx-auto">
+                                ${scrambledChornobyl.map((letter, idx) => {
+                                    const isUsed = usedScrambleIndices.includes(idx);
+                                    return `
+                                        <button onclick="clickScrambleLetter(${idx}, '${letter}')"
+                                            ${isUsed || scrambleSolved ? 'disabled' : ''}
+                                            class="w-11 h-12 md:w-13 md:h-14 rounded-xl text-lg md:text-2xl font-black transition ${
+                                                isUsed
+                                                ? 'bg-slate-700 text-slate-500 opacity-35 cursor-not-allowed'
+                                                : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-[0_4px_0_#312E81] active:translate-y-1 active:shadow-none'
+                                            }">
+                                            ${letter}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${!scrambleSolved ? `<button onclick="resetScramble()" class="text-amber-300 underline hover:text-white text-sm md:text-base font-semibold">🔄 Скинути літери</button>` : ''}
+
+                            <div class="${currentScramble.length === targetWordChornobyl.length ? '' : 'hidden'} mt-5 text-base md:text-xl font-bold ${scrambleSolved ? 'text-emerald-300' : 'text-rose-400'}">
+                                ${scrambleSolved
+                                    ? '🕯️ Вічна шана і подяка! ЛІКВІДАТОР — символ мужності, самопожертви та порятунку світу!'
+                                    : '❌ Вийшло інше поєднання літер. Натисни «Скинути літери» і спробуй ще раз!'}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "2. День енергозбереження",
+                subtitle: "Розумне споживання",
+                icon: "💡",
+                challenges: ['c3', 'c4'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold uppercase tracking-wider">Всесвітній день енергозбереження</span>
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">Енергоефективність</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            💡 Всесвітній день енергозбереження: кожен кіловат має значення
+                        </h2>
+
+                        <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50 p-5 md:p-7 rounded-3xl border-2 border-emerald-200 mb-8 shadow-sm">
+                            <p class="text-base md:text-lg text-slate-700 leading-relaxed mb-3">
+                                <b>Всесвітній день енергозбереження</b> покликаний нагадати кожному: енергетичні ресурси планети не є безмежними, а розумне споживання світла й тепла зменшує викиди в атмосферу, економить сімейний бюджет і зміцнює енергетичну стійкість України.
+                            </p>
+                            <p class="text-base md:text-lg text-slate-700 leading-relaxed">
+                                Енергозбереження — це <b>не відмова від комфорту</b>, а вміння використовувати сучасні технології та корисні щоденні звички без марнотратства!
+                            </p>
+                        </div>
+
+                        <!-- 4 сфери енергоефективності -->
+                        <div class="bg-slate-50 p-5 md:p-7 rounded-3xl border-2 border-slate-200 mb-8">
+                            <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-2 text-center">⚡ 4 прості кроки до енергоефективної оселі</h3>
+                            <p class="text-sm md:text-base text-slate-500 text-center mb-5">Натисни на кожну картку, щоб відкрити корисні поради:</p>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                ${generateFactCard('en1', '💡 Розумне освітлення', 'Світлодіодні (LED) лампи споживають до 85% менше електроенергії, ніж звичайні лампи розжарювання. А звичка вимикати світло, виходячи з кімнати, економить до 15% рахунку щомісяця.')}
+                                ${generateFactCard('en2', '🌡️ Збереження тепла взимку', 'Ущільнення вікон і дверей, вільний доступ повітря до батарей та коротке інтенсивне провітрювання замість постійно відкритої кватирки зберігають у кімнаті до 20% тепла.')}
+                                ${generateFactCard('en3', '🔌 Прилади-«вампіри»', 'Телевізор, ігрова приставка, мікрохвильовка та зарядні пристрої в розетці споживають енергію навіть у режимі очікування. Вимикай зайве з мережі або використовуй подовжувач із кнопкою.')}
+                                ${generateFactCard('en4', '💧 Тепла вода та кухня', 'Закритий кран під час чищення зубів економить до 10 літрів води за хвилину, а кип’ятіння лише потрібної кількості води в чайнику береже електроенергію та час.')}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 3: Інтерактивний енергоаудит квартири -->
+                        <div class="bg-emerald-950 text-white p-5 md:p-8 rounded-3xl border-4 border-emerald-400 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-emerald-300">🏡 Челендж 3: Енергоаудит твоєї оселі</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c3') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-emerald-900 text-emerald-200'}">
+                                    ${completedChallenges.has('c3') ? '✅ Аудит завершено (6/6)' : `Обрано звичок: ${selectedEnergyIds.size}/6`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-emerald-100 mb-6">
+                                Обери <b>6 правильних енергоощадних звичок</b> серед запропонованих варіантів та омини побутові пастки марнотратства!
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+                                ${energyItems.map(item => {
+                                    const isPicked = selectedEnergyIds.has(item.id);
+                                    return `
+                                        <button onclick="toggleEnergyItem('${item.id}')"
+                                            class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 font-bold ${
+                                                isPicked
+                                                ? 'bg-emerald-700 border-emerald-300 text-white shadow-md scale-[1.01]'
+                                                : 'bg-emerald-900/70 border-emerald-800 hover:border-emerald-400 text-emerald-50'
+                                            }">
+                                            <span class="text-3xl shrink-0">${item.icon}</span>
+                                            <span class="text-sm md:text-base leading-tight">${item.name}</span>
+                                            <span class="ml-auto text-lg">${isPicked ? '✅' : '➕'}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="${selectedEnergyIds.size === 6 ? '' : 'hidden'} p-4 rounded-2xl bg-emerald-900/90 border-2 border-emerald-300 text-emerald-100 font-bold text-center pop-in">
+                                🎉 Відмінно! Ти сформував ідеальний чек-лист енергоощадного дому!
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 4: Симулятор оптимізації 100 кВт·год -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-400 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">📊 Челендж 4: Оптимізуй енергобаланс родини (100 одиниць)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c4') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c4') ? '✅ Баланс оптимізовано' : 'Сума: 100 од.'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-5">
+                                Налаштуй розподіл енергії в домі так, щоб:
+                                <br>• <b>«Втрати та режим очікування»</b> зменшилися до <b>10 або менше</b>;
+                                <br>• <b>«Корисне освітлення й побут»</b> становили не менше <b>40</b>;
+                                <br>• <b>«Тепло та гаряча вода»</b> становили не менше <b>40</b> (загальна сума = <b>100</b>).
+                            </p>
+
+                            <div class="space-y-4 mb-6">
+                                <div class="bg-slate-800/90 p-4 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <div class="font-black text-amber-300 text-base md:text-lg">🔥 Тепло та нагрів води</div>
+                                        <div class="text-xs text-slate-400">Обігрів оселі, душ, приготування їжі</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <button onclick="adjustEnergy('heat', -5)" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 font-black text-xl">−</button>
+                                        <span class="w-20 text-center font-mono font-black text-xl text-amber-300">${energyHeat}</span>
+                                        <button onclick="adjustEnergy('heat', 5)" class="w-10 h-10 rounded-xl bg-amber-600 hover:bg-amber-500 font-black text-xl">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-800/90 p-4 rounded-2xl border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <div class="font-black text-emerald-300 text-base md:text-lg">💡 Корисне LED-освітлення та техніка</div>
+                                        <div class="text-xs text-slate-400">Навчання, робота за комп’ютером, освітлення</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <button onclick="adjustEnergy('app', -5)" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 font-black text-xl">−</button>
+                                        <span class="w-20 text-center font-mono font-black text-xl text-emerald-300">${energyAppliances}</span>
+                                        <button onclick="adjustEnergy('app', 5)" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-xl">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-800/90 p-4 rounded-2xl border border-rose-500/40 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <div class="font-black text-rose-300 text-base md:text-lg">⚠️ Марні втрати та прилади в режимі сну</div>
+                                        <div class="text-xs text-slate-400">Увімкнене світло в порожніх кімнатах, зарядки в розетках</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <button onclick="adjustEnergy('waste', -5)" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 font-black text-xl">−</button>
+                                        <span class="w-20 text-center font-mono font-black text-xl text-rose-300">${energyWaste}</span>
+                                        <button onclick="adjustEnergy('waste', 5)" class="w-10 h-10 rounded-xl bg-rose-600 hover:bg-rose-500 font-black text-xl">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-4">
+                                <div class="text-sm md:text-base font-bold">
+                                    Загальний баланс: <span class="${energyHeat + energyAppliances + energyWaste === 100 ? 'text-emerald-400' : 'text-amber-400'} font-black text-lg">${energyHeat + energyAppliances + energyWaste} / 100</span>
+                                </div>
+                                <button onclick="verifyEnergyPlan()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl transition shadow-md">
+                                    ✅ Перевірити енергобаланс
+                                </button>
+                            </div>
+
+                            ${energyPlanFeedback ? `<div class="p-4 rounded-2xl bg-slate-800 border border-emerald-400 text-sm md:text-base font-semibold text-emerald-100 fade-in">${energyPlanFeedback}</div>` : ''}
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "3. Здоров’я без залежностей",
+                subtitle: "Профілактика куріння та алкоголю",
+                icon: "🛡️",
+                challenges: ['c5', 'c6'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-extrabold uppercase tracking-wider">Здоровий спосіб життя</span>
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">Профілактика залежностей</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            🛡️ Твоє тіло і розум — твоя свобода: правда про нікотин та алкоголь
+                        </h2>
+
+                        <div class="bg-gradient-to-r from-indigo-700 via-purple-700 to-rose-700 text-white p-6 md:p-8 rounded-3xl shadow-lg mb-8">
+                            <p class="text-base md:text-xl leading-relaxed font-medium mb-3">
+                                Виробники електронних сигарет, вейпів, нікотинових паучів і слабоалкогольних напоїв використовують яскраві упаковки та солодкі ароматизатори, щоб замаскувати головне: <b>нікотин і алкоголь — це потужні психоактивні речовини, що викликають залежність</b>.
+                            </p>
+                            <p class="text-sm md:text-base text-indigo-100">
+                                Справжня незалежність підлітка — це вміння думати критично, дбати про своє майбутнє й не дозволяти маркетологам або тиску компанії керувати твоїм вибором.
+                            </p>
+                        </div>
+
+                        <!-- 4 картки фактів -->
+                        <div class="bg-slate-50 p-5 md:p-7 rounded-3xl border-2 border-slate-200 mb-8">
+                            <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-2 text-center">🔬 Що відбувається в організмі підлітка?</h3>
+                            <p class="text-sm md:text-base text-slate-500 text-center mb-5">Натисни на кожну картку, щоб дізнатися наукові факти:</p>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                ${generateFactCard('h1', '🫁 Вейпи та «одноразки»', 'Аерозоль електронних сигарет — не водяна пара! Під час нагрівання рідин утворюються канцерогени (формальдегід, акролеїн) та дрібнодисперсні частинки, що осідають у легенях і знижують витривалість.')}
+                                ${generateFactCard('h2', '⚡ Пастка нікотинових паучів (снюсів)', 'Бездимні нікотинові вироби містять концентрований нікотин, який миттєво всмоктується через слизову оболонку. Це викликає різкий стрибок тиску, пошкодження ясен і дуже швидке звикання.')}
+                                ${generateFactCard('h3', '🧠 Удар алкоголю по мозку', 'Префронтальна кора головного мозку, яка відповідає за планування, пам’ять, емоційну рівновагу та прийняття рішень, остаточно формується до 21–25 років. Алкоголь гальмує її розвиток.')}
+                                ${generateFactCard('h4', '💪 Сила вибору «НІ»', 'Відмова від тютюну, нікотину й алкоголю — це чиста шкіра, свіже дихання, високі результати у спорті та навчанні, зекономлені кошти на власні мрії та повага до себе.')}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 5: Детектор міфів -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-rose-500 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-rose-300">🔎 Челендж 5: Детектор міфів про нікотин та алкоголь</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c5') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c5') ? '✅ Виконано' : `Твердження ${Math.min(mythIndex + 1, healthMyths.length)} з ${healthMyths.length}`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-5">
+                                Перевір кожне твердження: це <b>наукова правда</b> чи <b>небезпечний рекламний міф</b>?
+                            </p>
+
+                            <div>
+                                ${renderMythInner()}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 6: Тренажер впевненої відмови -->
+                        <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-indigo-400 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-indigo-300">💬 Челендж 6: Тренажер впевненого «НІ»</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c6') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c6') ? '✅ Усі 3 ситуації пройдено' : '3 життєві ситуації'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-indigo-200 mb-6">
+                                Обери найбільш впевнену, спокійну та гідну відповідь у ситуаціях, коли хтось намагається схилити тебе до вживання нікотину чи алкоголю:
+                            </p>
+
+                            <div class="space-y-4">
+                                ${renderRefusalCard('r1', 'Ситуація №1 • «Спробуй вейп, це ж просто зі смаком манго!»',
+                                    [
+                                        '«Ні, дякую. Мені це не цікаво — я бережу легені для спорту й власного самопочуття».',
+                                        '«Ну добре, тільки один раз, щоб не образити компанію».'
+                                    ],
+                                    0,
+                                    'Блискуче! Спокійна, чітка відмова без виправдань показує твою внутрішню силу та самоповагу.'
+                                )}
+                                ${renderRefusalCard('r2', 'Ситуація №2 • «Та всі зараз так роблять, ти що, слабак?»',
+                                    [
+                                        '«Піддаватися тиску натовпу — це якраз слабкість. Я сам вирішую, що мені потрібно».',
+                                        '«Мовчати і погодитися, щоб здаватися дорослішим».'
+                                    ],
+                                    0,
+                                    'Точно! Маніпуляція «на слабо» працює лише тоді, коли людина боїться мати власну думку.'
+                                )}
+                                ${renderRefusalCard('r3', 'Ситуація №3 • «На вечірці пропонують слабоалкогольний напій»',
+                                    [
+                                        '«Дякую, я візьму сік або воду — мені й без алкоголю весело та комфортно».',
+                                        '«Випити за компанію, хоча зовсім цього не хочеться».'
+                                    ],
+                                    0,
+                                    'Чудово! Переведення розмови в позитивне русло допомагає легко зберегти власні кордони.'
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "4. Безпека на залізниці",
+                subtitle: "За матеріалами пам’ятки",
+                icon: "🚆",
+                challenges: ['c7', 'c8'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <!-- Банер у стилі пам'ятки -->
+                        <div class="bg-gradient-to-r from-red-600 via-red-700 to-amber-500 text-white p-6 md:p-8 rounded-3xl shadow-xl mb-8 border-4 border-amber-300">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <span class="px-3 py-1 rounded-full bg-white text-red-700 text-xs font-black uppercase tracking-wider">⚠️ УВАГА! НЕБЕЗПЕЧНА ЗОНА!</span>
+                                <span class="px-3 py-1 rounded-full bg-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider">Пам’ятка безпеки</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-2">
+                                🚆 ЗАЛІЗНИЦЯ — НЕ МІСЦЕ ДЛЯ ІГОР!
+                            </h2>
+                            <p class="text-base md:text-lg font-bold text-amber-100">
+                                Правила безпечної поведінки поблизу залізничної інфраструктури. Бережи себе: залізниця — це об’єкт підвищеної небезпеки, а не місце для розваг!
+                            </p>
+                        </div>
+
+                        <!-- 1. ЩО КАТЕГОРИЧНО ЗАБОРОНЕНО -->
+                        <div class="bg-red-50 p-5 md:p-7 rounded-3xl border-2 border-red-200 mb-6">
+                            <h3 class="font-black text-xl md:text-2xl text-red-700 mb-4 flex items-center gap-2">
+                                🚫 1. ЩО КАТЕГОРИЧНО ЗАБОРОНЕНО?
+                            </h3>
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">⚽</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не грайся поблизу залізничних колій!</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">🚷</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не переходь колії у невстановлених місцях!</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">⚡</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не торкайся електрообладнання!</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">🚃</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не залазь на вагони та залізничні конструкції!</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">🎧</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не відволікайся! (зніми навушники та сховай смартфон)</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border-2 border-red-200 shadow-sm flex items-start gap-3">
+                                    <span class="text-2xl shrink-0">🎒</span>
+                                    <div class="font-bold text-sm md:text-base text-red-900">Не торкайся сторонніх предметів!</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2 та 3. ПРАВИЛЬНИЙ ПЕРЕХІД ТА ЕЛЕКТРИЧНИЙ СТРУМ -->
+                        <div class="grid md:grid-cols-2 gap-5 mb-6">
+                            <div class="bg-sky-50 p-5 md:p-6 rounded-3xl border-2 border-sky-200">
+                                <h3 class="font-black text-lg md:text-xl text-sky-900 mb-3 flex items-center gap-2">
+                                    🚶 2. ЯК ПРАВИЛЬНО ПЕРЕХОДИТИ ЗАЛІЗНИЧНІ КОЛІЇ?
+                                </h3>
+                                <ul class="space-y-2.5 text-sm md:text-base text-slate-800">
+                                    <li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✔</span><span>Переходь колії тільки у спеціально визначених місцях: через <b>пішохідні переходи, мости або тунелі</b>.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✔</span><span>Перед переходом <b>зупинися, зніми навушники та прибери телефон</b>.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✔</span><span>Подивися в обидва боки, переконайся, що потяга немає.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✔</span><span>Звертай увагу на світлові та звукові сигнали, положення шлагбаума.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-red-600 font-black">✖</span><span>Якщо горить червоний сигнал або опущений шлагбаум — <b class="text-red-700">переходити заборонено!</b></span></li>
+                                    <li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✔</span><span>Не затримуйся на коліях і не повертайся за забутими речами.</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-purple-50 p-5 md:p-6 rounded-3xl border-2 border-purple-200">
+                                <h3 class="font-black text-lg md:text-xl text-purple-900 mb-3 flex items-center gap-2">
+                                    ⚡ 3. ОСОБЛИВА НЕБЕЗПЕКА — ЕЛЕКТРИЧНИЙ СТРУМ!
+                                </h3>
+                                <p class="text-sm md:text-base text-purple-950 font-semibold mb-3 bg-purple-100 p-3 rounded-2xl border border-purple-200">
+                                    Контактні проводи залізниці перебувають під високою напругою. <b>Небезпека ураження струмом існує навіть без безпосереднього дотику!</b>
+                                </p>
+                                <ul class="space-y-2.5 text-sm md:text-base text-slate-800">
+                                    <li class="flex items-start gap-2"><span class="text-red-600 font-black">🚫</span><span>Не залазь на дахи вагонів, опори та інші споруди.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-red-600 font-black">🚫</span><span>Не наближайся до обірваних проводів.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-red-600 font-black">🚫</span><span>Не торкайся предметів, які контактують із проводами.</span></li>
+                                    <li class="flex items-start gap-2"><span class="text-red-600 font-black">🚫</span><span>Не намагайся самостійно врятувати людину, яка потрапила під дію електричного струму.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 4 та 5. ЕКСТРЕНІ ДІЇ ТА ГОЛОВНІ ПРАВИЛА -->
+                        <div class="bg-emerald-50 p-5 md:p-7 rounded-3xl border-2 border-emerald-200 mb-8">
+                            <h3 class="font-black text-xl md:text-2xl text-emerald-900 mb-4">
+                                📞 4. ЯКЩО ПОМІТИВ НЕБЕЗПЕКУ — ДІЙ НЕГАЙНО!
+                            </h3>
+                            <div class="grid md:grid-cols-2 gap-5 mb-5">
+                                <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+                                    <div class="font-black text-slate-900 mb-2">Якщо ти побачив:</div>
+                                    <ul class="space-y-1.5 text-sm md:text-base text-slate-700">
+                                        <li>• людину на коліях або під вагоном;</li>
+                                        <li>• обірваний електричний провід;</li>
+                                        <li>• підозрілий предмет;</li>
+                                        <li>• пошкодження залізничної інфраструктури.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+                                    <div class="font-black text-slate-900 mb-2">Твої дії:</div>
+                                    <ul class="space-y-1.5 text-sm md:text-base text-slate-700">
+                                        <li>✅ Відійди на безпечну відстань.</li>
+                                        <li>✅ Не торкайся небезпечного предмета чи обладнання.</li>
+                                        <li>✅ Повідом дорослих.</li>
+                                        <li>✅ Зателефонуй до відповідної служби.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Номери екстрених служб -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                                <div class="bg-red-600 text-white p-3.5 rounded-2xl text-center shadow-sm">
+                                    <div class="text-2xl md:text-3xl font-black">101</div>
+                                    <div class="text-xs font-bold">Рятувальники ДСНС</div>
+                                </div>
+                                <div class="bg-indigo-700 text-white p-3.5 rounded-2xl text-center shadow-sm">
+                                    <div class="text-2xl md:text-3xl font-black">102</div>
+                                    <div class="text-xs font-bold">Поліція</div>
+                                </div>
+                                <div class="bg-rose-600 text-white p-3.5 rounded-2xl text-center shadow-sm">
+                                    <div class="text-2xl md:text-3xl font-black">103</div>
+                                    <div class="text-xs font-bold">Швидка допомога</div>
+                                </div>
+                                <div class="bg-amber-500 text-slate-950 p-3.5 rounded-2xl text-center shadow-sm">
+                                    <div class="text-2xl md:text-3xl font-black">112</div>
+                                    <div class="text-xs font-extrabold">Єдиний номер екстреної допомоги</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white p-4 rounded-2xl text-center">
+                                <div class="text-sm md:text-base font-black text-amber-300 tracking-wide">
+                                    5. ПАМ’ЯТАЙ ГОЛОВНІ ПРАВИЛА: НЕ ГРАЙСЯ! • НЕ ПІДХОДЬ! • НЕ РИЗИКУЙ!
+                                </div>
+                                <div class="text-xs md:text-sm text-indigo-100 mt-1">
+                                    Твоє життя — найбільша цінність! Дотримуйся правил безпеки сам і нагадуй про них друзям!
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 7: Залізничний патруль безпеки -->
+                        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-400 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">🚦 Челендж 7: Патруль залізничної безпеки</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c7') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c7') ? '✅ Виконано' : `Ситуація ${Math.min(railwayIndex + 1, railwayCases.length)} з ${railwayCases.length}`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-indigo-200 mb-5">Обери правильний алгоритм поведінки поблизу залізниці у кожній із 5 ситуацій:</p>
+
+                            <div>
+                                ${renderRailwayInner()}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 8: Диспетчер екстрених служб -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-red-500 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-red-300">🚨 Челендж 8: Диспетчер екстреного реагування</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c8') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c8') ? '✅ Виконано' : '3 екстрені виклики'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-6">Визнач правильну службу та дію для кожної небезпечної знахідки на залізниці:</p>
+
+                            <div class="space-y-4">
+                                ${emergencyScenarios.map(sc => renderEmergencyCard(sc)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "5. Стіна класу",
+                subtitle: "Твоє рішення",
+                icon: "💬",
+                challenges: ['c9'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-4 flex items-center gap-3">
+                            💬 Стіна пам’яті, енергозбереження, здоров’я та безпеки
+                        </h2>
+                        <p class="text-base md:text-lg text-slate-600 mb-6">
+                            Підсумуй свою участь у дистанційній виховній годині! Створи картку-рішення за одним із чотирьох напрямів та за бажанням скопіюй її, щоб поділитися у чаті класу.
+                        </p>
+
+                        <!-- ЧЕЛЕНДЖ 9: Конструктор картки -->
+                        <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-400 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-5">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">✍️ Челендж 9: Додай свою картку на стіну класу</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c9') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c9') ? '✅ Картку опубліковано' : 'Створи картку'}
+                                </span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-indigo-200 mb-1.5">Тема картки:</label>
+                                    <select id="card-category" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold focus:outline-none focus:border-amber-400">
+                                        <option value="🕯️ Пам’ять ЧАЕС (14 грудня)">🕯️ Пам’ять ЧАЕС (14 грудня)</option>
+                                        <option value="💡 Енергозбереження">💡 Всесвітній день енергозбереження</option>
+                                        <option value="🛡️ Здоровий вибір">🛡️ Профілактика куріння та алкоголю</option>
+                                        <option value="🚆 Безпека на залізниці">🚆 Правила поведінки на залізниці</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-indigo-200 mb-1.5">Твоє ім’я (або клас):</label>
+                                    <input type="text" id="card-author" placeholder="Наприклад: Богдан, 8-А"
+                                        class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold focus:outline-none focus:border-amber-400" />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-bold text-indigo-200 mb-1.5">Обери символ:</label>
+                                <div class="flex flex-wrap gap-2" id="badge-picker">
+                                    ${['🕯️', '💡', '🛡️', '🚆', '⚡', '💛'].map((em, i) => `
+                                        <button type="button" onclick="selectCardBadge(this, '${em}')" data-badge="${em}"
+                                            class="badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition ${i === 0 ? 'bg-indigo-600 border-amber-400 scale-105' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                                            ${em}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-bold text-indigo-200 mb-1.5">Твоя думка або правило на щодень:</label>
+                                <textarea id="card-text" rows="3" placeholder="Напиши свій висновок або обери один із готових шаблонів нижче..."
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-medium focus:outline-none focus:border-amber-400"></textarea>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button type="button" onclick="fillTemplate('Пам’ятаємо подвиг ліквідаторів ЧАЕС 14 грудня! Їхня мужність і відповідальність врятували мільйони життів.')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">🕯️ Шаблон: ЧАЕС</button>
+                                    <button type="button" onclick="fillTemplate('Щодня бережу електроенергію та тепло: вимикаю світло за собою і не залишаю зарядні пристрої в розетках!')" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">💡 Шаблон: Енергія</button>
+                                    <button type="button" onclick="fillTemplate('Обираю життя без сигарет, вейпів, нікотинових паучів і алкоголю — моє здоров’я та свобода дорожчі!')" class="text-xs bg-slate-800 hover:bg-slate-700 text-rose-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">🛡️ Шаблон: Здоров’я</button>
+                                    <button type="button" onclick="fillTemplate('Залізниця — не місце для ігор! Перед коліями завжди знімаю навушники, ховаю телефон і не ризикую життям.')" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">🚆 Шаблон: Залізниця</button>
+                                </div>
+                            </div>
+
+                            <button onclick="addWallCard()" class="w-full sm:w-auto px-7 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base md:text-lg rounded-2xl transition shadow-lg">
+                                📌 Опублікувати на стіну класу
+                            </button>
+                        </div>
+
+                        <!-- Стіна карток класу -->
+                        <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-4">📌 Стіна ідей нашого класу (${wallCards.length})</h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            ${wallCards.map(item => `
+                                <div class="bg-gradient-to-br from-indigo-50 to-amber-50 p-5 rounded-3xl border-2 border-indigo-200 shadow-sm flex flex-col justify-between fade-in">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="px-3 py-1 rounded-full bg-white text-indigo-800 text-xs font-extrabold border border-indigo-100">${item.category}</span>
+                                            <span class="text-2xl">${item.badge}</span>
+                                        </div>
+                                        <p class="text-slate-800 font-semibold text-base leading-relaxed mb-4">«${item.text}»</p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-3 border-t border-indigo-200/60">
+                                        <span class="text-xs font-bold text-slate-500">— ${item.author}</span>
+                                        <button onclick="copyTextFallback('${(item.badge + ' ' + item.category + ': ' + item.text).replace(/'/g, "\\'")}')"
+                                            class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">
+                                            Копіювати
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "6. Вікторина",
+                subtitle: "12 запитань",
+                icon: "📝",
+                challenges: [],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                            <div>
+                                <h2 class="text-2xl md:text-4xl font-black text-slate-900">📝 Підсумкова вікторина</h2>
+                                <p class="text-slate-500 font-medium mt-1">Пам’ять ЧАЕС • Енергозбереження • Здоров’я • Безпека на залізниці</p>
+                            </div>
+                            <div class="bg-indigo-600 text-white px-5 py-2.5 rounded-2xl font-black text-lg md:text-xl shadow-md">
+                                Рахунок: ${score}/12
+                            </div>
+                        </div>
+
+                        ${quizData.map(q => generateQuizHTML(q)).join('')}
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "7. Підсумок",
+                subtitle: "Твоє звання",
+                icon: "🏅",
+                challenges: [],
+                render: () => {
+                    const totalPoints = score + completedChallenges.size; // max 21
+                    let rank = "";
+                    let message = "";
+                    let cardStyle = "";
+                    let emoji = "";
+
+                    if (totalPoints <= 8) {
+                        rank = "Дослідник безпеки та свідомого вибору";
+                        message = "Гарний початок! Пройди всі 9 тематичних челенджів та дай відповіді на 12 запитань вікторини, щоб закріпити всі правила безпеки, енергозбереження й здорового способу життя.";
+                        cardStyle = "bg-slate-100 border-slate-300 text-slate-800";
+                        emoji = "🌱";
+                    } else if (totalPoints <= 16) {
+                        rank = "Свідомий громадянин та знавець правил безпеки";
+                        message = "Чудовий результат! Ти шануєш подвиг ліквідаторів ЧАЕС, вмієш ощадливо ставитися до енергії, обираєш життя без шкідливих залежностей і знаєш правила поведінки на залізниці.";
+                        cardStyle = "bg-indigo-50 border-indigo-300 text-indigo-950";
+                        emoji = "🌟";
+                    } else {
+                        rank = "Амбасадор безпеки, здоров’я та відповідальності";
+                        message = "Блискучий результат! Ти пройшов майже всі випробування на відмінно. Пам’ять про подвиг Чорнобиля, енергоощадність, вільний від нікотину й алкоголю розум та обережність на залізниці — це твій надійний фундамент у житті!";
+                        cardStyle = "bg-gradient-to-br from-indigo-50 to-amber-50 border-amber-400 text-slate-900";
+                        emoji = "🏆";
+                    }
+
+                    return `
+                        <div class="fade-in max-w-4xl mx-auto text-center py-4 md:py-8">
+                            <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-3">🏅 Підсумок виховної години</h2>
+                            <p class="text-lg md:text-xl font-bold text-indigo-600 mb-8">Твоє почесне звання: ${rank}</p>
+
+                            <div class="grid sm:grid-cols-2 gap-5 max-w-xl mx-auto mb-8">
+                                <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-6 shadow-md">
+                                    <div class="text-sm font-extrabold uppercase text-amber-700 mb-1">⚡ Виконано челенджів</div>
+                                    <div class="text-5xl font-black text-amber-600">${completedChallenges.size}<span class="text-2xl text-amber-400">/9</span></div>
+                                </div>
+                                <div class="bg-indigo-50 border-4 border-indigo-300 rounded-3xl p-6 shadow-md">
+                                    <div class="text-sm font-extrabold uppercase text-indigo-700 mb-1">🏆 Бали вікторини</div>
+                                    <div class="text-5xl font-black text-indigo-600">${score}<span class="text-2xl text-indigo-400">/12</span></div>
+                                </div>
+                            </div>
+
+                            <div class="p-6 md:p-8 rounded-3xl border-4 ${cardStyle} shadow-xl mb-8 max-w-2xl mx-auto">
+                                <div class="text-5xl mb-3">${emoji}</div>
+                                <p class="text-lg md:text-2xl font-bold leading-relaxed">${message}</p>
+                            </div>
+
+                            <!-- Пам'ятка чотирьох тем -->
+                            <div class="bg-slate-900 text-white p-6 rounded-3xl max-w-2xl mx-auto mb-8 text-left shadow-lg">
+                                <h3 class="font-black text-lg text-amber-300 mb-3 text-center">📌 Чотири головні висновки виховної години:</h3>
+                                <ul class="space-y-2.5 text-sm md:text-base text-slate-200">
+                                    <li>🕯️ <b>14 грудня — День вшанування ліквідаторів ЧАЕС:</b> пам’ятаємо подвиг героїв, які звели об’єкт «Укриття» й захистили світ від радіаційної катастрофи.</li>
+                                    <li>💡 <b>Всесвітній день енергозбереження:</b> розумне використання світла, тепла й побутових приладів береже ресурси планети та зміцнює енергостійкість.</li>
+                                    <li>🛡️ <b>Здоров’я без залежностей:</b> сигарети, вейпи, нікотинові паучі та алкоголь руйнують мозок і серце — справжня сила у твоєму впевненому «НІ».</li>
+                                    <li>🚆 <b>Залізниця — не місце для ігор:</b> не грайся, не підходь, не ризикуй! Знімай навушники біля колій, не наближайся до струму, а при небезпеці телефонуй <b>101, 102, 103, 112</b>.</li>
+                                </ul>
+                            </div>
+
+                            <button onclick="resetAllAndRestart()" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg md:text-xl rounded-2xl transition shadow-xl hover:-translate-y-0.5">
+                                🔄 Пройти інтерактив ще раз
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        ];
+
+        // =========================================================================
+        // БАЗА ЗАПИТАНЬ ВІКТОРИНИ (12 запитань: по 3 на кожну з 4 тем)
+        // =========================================================================
+        const quizData = [
+            {
+                id: 1,
+                title: "Питання 1 • Пам’ять ЧАЕС",
+                desc: "Яка історична подія стала підставою для встановлення Дня вшанування учасників ліквідації наслідків аварії на Чорнобильській АЕС 14 грудня?",
+                answers: [
+                    { text: "Завершення будівництва захисного саркофага («Укриття») над 4-м енергоблоком ЧАЕС 14 грудня 1986 року", correct: true, reason: "Саме так! 14 грудня 1986 року було прийнято в експлуатацію комплекс захисних споруд, що зупинив поширення радіації." },
+                    { text: "Перший запуск Чорнобильської АЕС у 1977 році", correct: false, reason: "Це дата пуску першого блока, а не день завершення спорудження «Укриття»." },
+                    { text: "Відкриття музею в Києві", correct: false, reason: "Дата 14 грудня пов’язана безпосередньо із завершенням спорудження об’єкта «Укриття» у 1986 році." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Питання 2 • Герої-ліквідатори",
+                desc: "Хто першими прийняв удар радіації та вогню в ніч аварії на ЧАЕС 26 квітня 1986 року?",
+                answers: [
+                    { text: "Бійці пожежної охорони та черговий персонал станції", correct: true, reason: "Правильно! Вони працювали у надвисоких полях радіації, не дозволивши вогню перекинутися на інші блоки." },
+                    { text: "Іноземні журналісти", correct: false, reason: "Першими на місці катастрофи працювали пожежники та працівники станції." },
+                    { text: "Туристичні групи", correct: false, reason: "Аварія сталася вночі о 01:23, і першими до бою стали рятувальники та персонал ЧАЕС." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Питання 3 • Значення подвигу ЧАЕС",
+                desc: "Чому важливо зберігати пам’ять про учасників ліквідації наслідків аварії на ЧАЕС?",
+                answers: [
+                    { text: "Вони ціною власного здоров’я та життя врятували Україну й Європу від ще масштабнішої радіаційної катастрофи", correct: true, reason: "Блискуче! Понад 600 тисяч ліквідаторів виконали свій обов’язок перед людством." },
+                    { text: "Це стосується лише мешканців одного міста", correct: false, reason: "Наслідки аварії та подвиг ліквідаторів мали глобальне значення для всієї Європи." },
+                    { text: "Сучасна техніка більше не потребує правил безпеки", correct: false, reason: "Навпаки, Чорнобиль довів, що сувора культура безпеки є обов’язковою завжди." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Питання 4 • Всесвітній день енергозбереження",
+                desc: "Які лампи є найбільш енергоефективними для освітлення оселі та школи?",
+                answers: [
+                    { text: "Світлодіодні (LED) лампи", correct: true, reason: "Точно! LED-лампи споживають у 8–10 разів менше електроенергії, ніж лампи розжарювання, і не містять ртуті." },
+                    { text: "Класичні лампи розжарювання з вольфрамовою ниткою", correct: false, reason: "Понад 90% енергії вони витрачають на нагрівання, а не на світло." },
+                    { text: "Лампи, які залишають увімкненими цілодобово", correct: false, reason: "Це призводить до марної витрати електроенергії." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Питання 5 • Побутова енергоощадність",
+                desc: "Яка дія допоможе зменшити витрати електроенергії або газу під час приготування їжі на плиті?",
+                answers: [
+                    { text: "Накривати каструлю кришкою та підбирати діаметр посуду під розмір конфорки", correct: true, reason: "Саме так! Кришка утримує тепло і дозволяє заощадити до 30% енергії." },
+                    { text: "Готувати завжди без кришки на максимальному вогні", correct: false, reason: "Без кришки тепло швидко випаровується у повітря." },
+                    { text: "Ставити гарячу каструлю одразу в холодильник", correct: false, reason: "Це змусить холодильник споживати значно більше електроенергії для охолодження." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Питання 6 • Збереження тепла взимку",
+                desc: "Як правильно провітрювати кімнату в холодну пору року, щоб не втрачати дорогоцінне тепло?",
+                answers: [
+                    { text: "Відкрити вікно широко на 5–7 хвилин для швидкого оновлення повітря, а потім щільно зачинити", correct: true, reason: "Правильно! Повітря оновлюється швидко, а стіни й меблі не встигають охолонути." },
+                    { text: "Тримати вікно напіввідкритим цілий день при увімкненому обігрівачі", correct: false, reason: "Так більша частина тепла просто виходить на вулицю." },
+                    { text: "Закрити батареї товстими шторами та меблями", correct: false, reason: "Штори й меблі блокують циркуляцію теплого повітря в кімнату." }
+                ]
+            },
+            {
+                id: 7,
+                title: "Питання 7 • Профілактика куріння та вейпінгу",
+                desc: "Чому твердження «вейпи та електронні сигарети абсолютно безпечні, бо виділяють лише пару» є неправдивим?",
+                answers: [
+                    { text: "Аерозоль містить нікотин, токсичні альдегіди та дрібні частинки, що викликають залежність і ушкоджують легені", correct: true, reason: "Точно! Під час нагрівання рідин утворюються небезпечні сполуки, які шкодять дихальній та серцево-судинній системам." },
+                    { text: "Тому що вони надто важкі для перенесення", correct: false, reason: "Головна небезпека — токсичний хімічний склад аерозолю та нікотин." },
+                    { text: "У рідинах для вейпів є лише чиста джерельна вода", correct: false, reason: "Там містяться пропіленгліколь, гліцерин, ароматизатори й часто високі дози нікотину." }
+                ]
+            },
+            {
+                id: 8,
+                title: "Питання 8 • Вплив на організм підлітка",
+                desc: "Чому вживання алкоголю та нікотину особливо небезпечне саме в підлітковому віці?",
+                answers: [
+                    { text: "Нервова система й мозок ще активно формуються, тому залежність виникає значно швидше, а пам’ять і самоконтроль страждають сильніше", correct: true, reason: "Саме так! Підлітковий організм має підвищену вразливість до нейротоксичної дії нікотину й етанолу." },
+                    { text: "Підлітковий організм узагалі не реагує на нікотин", correct: false, reason: "Навпаки, реакція та звикання у підлітків формуються набагато швидше, ніж у дорослих." },
+                    { text: "Алкоголь покращує спортивні результати", correct: false, reason: "Алкоголь зневоднює організм, погіршує координацію та знижує витривалість." }
+                ]
+            },
+            {
+                id: 9,
+                title: "Питання 9 • Нікотинові вироби (паучі/снюси)",
+                desc: "Яку приховану загрозу несуть бездимні нікотинові паучі (снюси)?",
+                answers: [
+                    { text: "Містять високі дози нікотину, викликають миттєве звикання, спазм судин, тахікардію та ураження слизової рота", correct: true, reason: "Правильно! Відсутність диму не робить нікотин безпечним — організм отримує ударну дозу речовини." },
+                    { text: "Вони зміцнюють зубну емаль", correct: false, reason: "Навпаки, вони подразнюють і ушкоджують ясна та зуби." },
+                    { text: "Вони не містять нікотину", correct: false, reason: "Їхня головна діюча речовина — саме концентрований нікотин." }
+                ]
+            },
+            {
+                id: 10,
+                title: "Питання 10 • Правила переходу залізничних колій",
+                desc: "Що обов’язково потрібно зробити перед тим, як переходити залізничні колії у спеціально визначеному місці?",
+                answers: [
+                    { text: "Зупинитися, зняти навушники, прибрати телефон, подивитися в обидва боки та перевірити сигнали світлофора", correct: true, reason: "Блискуче! За правилами пам’ятки, навушники та смартфон біля колій — головні вороги уважності." },
+                    { text: "Швидко перебігти колії в навушниках, дивлячись у смартфон", correct: false, reason: "У навушниках неможливо вчасно почути сигнал поїзда, що наближається." },
+                    { text: "Перейти колії в будь-якому зручному місці поза переходом", correct: false, reason: "Переходити колії у невстановлених місцях категорично заборонено!" }
+                ]
+            },
+            {
+                id: 11,
+                title: "Питання 11 • Електричний струм на залізниці",
+                desc: "Чому категорично заборонено залазити на дахи вагонів, опори та залізничні конструкції?",
+                answers: [
+                    { text: "Контактні проводи перебувають під високою напругою — ураження струмом виникає навіть без безпосереднього дотику!", correct: true, reason: "Точно! Електрична дуга вражає людину на відстані до 2 метрів від контактного проводу." },
+                    { text: "Тільки тому, що можна забруднити одяг", correct: false, reason: "Головна небезпека — смертельне ураження електричним струмом високої напруги." },
+                    { text: "Якщо потяг стоїть на місці, напруги в контактних проводах немає", correct: false, reason: "Контактна мережа перебуває під високою напругою постійно — 24/7!" }
+                ]
+            },
+            {
+                id: 12,
+                title: "Питання 12 • Екстрені дії на залізниці",
+                desc: "Що потрібно зробити, якщо ти побачив на залізниці обірваний провід, підозрілий предмет або людину в небезпеці?",
+                answers: [
+                    { text: "Відійти на безпечну відстань, нічого не торкатися, повідомити дорослих і зателефонувати 101, 102, 103 або 112", correct: true, reason: "Абсолютно правильно! Безпечна відстань, повідомлення дорослих та виклик екстрених служб рятують життя." },
+                    { text: "Підійти ближче й спробувати самостійно прибрати провід або відкрити підозрілий рюкзак", correct: false, reason: "Це смертельно небезпечно! Ніколи не наближайся до обірваних проводів і не торкайся сторонніх предметів." },
+                    { text: "Зняти відео на телефон зблизька й піти додому", correct: false, reason: "Необхідно негайно відійти на безпечну відстань і викликати рятувальників (101), поліцію (102) або єдиний номер 112." }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // ГЕНЕРАТОРИ ІНТЕРАКТИВНИХ КОМПОНЕНТІВ
+        // =========================================================================
+        function renderChornobylInner() {
+            if (chornobylFinished) {
+                return `
+                    <div class="bg-slate-900/90 p-6 rounded-2xl border-2 border-emerald-400 text-center pop-in">
+                        <div class="text-4xl mb-2">🕯️</div>
+                        <div class="text-xl md:text-2xl font-black text-emerald-300 mb-2">
+                            Хроніку пройдено! Твій результат: ${chornobylScore}/${chornobylCases.length}
+                        </div>
+                        <p class="text-slate-300 mb-4">Ти добре знаєш історію Чорнобильської катастрофи та ціну подвигу ліквідаторів!</p>
+                        <button onclick="restartChornobyl()" class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl text-sm transition">
+                            🔄 Пройти питання ще раз
+                        </button>
+                    </div>
+                `;
+            }
+
+            const item = chornobylCases[chornobylIndex];
+            const opt1 = item.isAFirst ? item.optionA : item.optionB;
+            const opt2 = item.isAFirst ? item.optionB : item.optionA;
+
+            return `
+                <div class="bg-slate-900/90 p-5 md:p-6 rounded-2xl border border-indigo-700 mb-5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">📜 Питання №${chornobylIndex + 1}</div>
+                    <p class="text-base md:text-xl font-bold text-white leading-relaxed">${item.situation}</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <button onclick="answerChornobyl(${item.isAFirst})" class="p-4 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-sm md:text-base rounded-2xl transition text-left border-2 border-indigo-500 shadow-md">
+                        А) ${opt1}
+                    </button>
+                    <button onclick="answerChornobyl(${!item.isAFirst})" class="p-4 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-sm md:text-base rounded-2xl transition text-left border-2 border-indigo-500 shadow-md">
+                        Б) ${opt2}
+                    </button>
+                </div>
+
+                ${chornobylLastFeedback ? `<div class="mt-4 p-4 rounded-xl bg-slate-800/90 border border-amber-400/50 text-sm md:text-base font-semibold text-amber-200 fade-in">${chornobylLastFeedback}</div>` : ''}
+            `;
+        }
+
+        function renderMythInner() {
+            if (mythFinished) {
+                return `
+                    <div class="bg-slate-800/90 p-6 rounded-2xl border-2 border-emerald-400 text-center pop-in">
+                        <div class="text-4xl mb-2">🛡️</div>
+                        <div class="text-xl md:text-2xl font-black text-emerald-300 mb-2">
+                            Детектор міфів пройдено! Результат: ${mythScore}/${healthMyths.length}
+                        </div>
+                        <p class="text-slate-300 mb-4">Ти вмієш відрізнити маркетингові пастки від реальних наукових фактів про здоров’я!</p>
+                        <button onclick="restartMyth()" class="px-5 py-2.5 bg-rose-700 hover:bg-rose-600 text-white font-bold rounded-xl text-sm transition">
+                            🔄 Пройти ще раз
+                        </button>
+                    </div>
+                `;
+            }
+
+            const item = healthMyths[mythIndex];
+            return `
+                <div class="bg-slate-800/90 p-5 md:p-6 rounded-2xl border border-slate-700 mb-5 text-center min-h-[100px] flex items-center justify-center">
+                    <p class="text-lg md:text-xl font-bold text-white leading-relaxed">${item.statement}</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="answerMyth(true)" class="px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#065F46] active:translate-y-1 active:shadow-none">
+                        ✅ Наукова правда
+                    </button>
+                    <button onclick="answerMyth(false)" class="px-6 py-4 bg-rose-600 hover:bg-rose-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#9F1239] active:translate-y-1 active:shadow-none">
+                        🚫 Небезпечний міф
+                    </button>
+                </div>
+
+                ${mythLastFeedback ? `<div class="mt-4 p-4 rounded-xl bg-slate-800 border border-rose-700 text-sm md:text-base font-semibold text-rose-200 fade-in">${mythLastFeedback}</div>` : ''}
+            `;
+        }
+
+        function renderRefusalCard(id, title, options, correctIdx, explanation) {
+            const chosenIdx = refusalAnswers[id];
+            const isAnswered = chosenIdx !== null;
+            const isCorrect = chosenIdx === correctIdx;
+
+            return `
+                <div class="bg-slate-800/90 p-5 rounded-2xl border-2 ${
+                    !isAnswered ? 'border-slate-700' : isCorrect ? 'border-emerald-400' : 'border-rose-400'
+                } transition">
+                    <div class="text-sm md:text-base font-black text-amber-300 mb-3">${title}</div>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        ${options.map((opt, idx) => `
+                            <button onclick="answerRefusal('${id}', ${idx}, ${correctIdx})"
+                                class="p-3.5 rounded-xl text-left font-bold text-sm transition border ${
+                                    isAnswered && idx === correctIdx
+                                        ? 'bg-emerald-700 border-emerald-400 text-white'
+                                        : isAnswered && idx === chosenIdx && idx !== correctIdx
+                                        ? 'bg-rose-700 border-rose-400 text-white'
+                                        : 'bg-slate-700/80 border-slate-600 hover:border-indigo-400 text-slate-100'
+                                }">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${isAnswered ? `
+                        <div class="mt-3 p-3 rounded-xl text-sm font-bold fade-in ${
+                            isCorrect ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' : 'bg-rose-950/80 text-rose-300 border border-rose-500/40'
+                        }">
+                            ${isCorrect ? '✅ ' : '💡 Спробуй обрати впевнену відмову: '}${explanation}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderRailwayInner() {
+            if (railwayFinished) {
+                return `
+                    <div class="bg-slate-900/90 p-6 rounded-2xl border-2 border-emerald-400 text-center pop-in">
+                        <div class="text-4xl mb-2">🚆</div>
+                        <div class="text-xl md:text-2xl font-black text-emerald-300 mb-2">
+                            Патруль безпеки пройдено! Результат: ${railwayScore}/${railwayCases.length}
+                        </div>
+                        <p class="text-slate-300 mb-4">Ти чудово засвоїв правила безпечної поведінки на залізниці. Нагадуй про них друзям!</p>
+                        <button onclick="restartRailway()" class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl text-sm transition">
+                            🔄 Пройти ситуації ще раз
+                        </button>
+                    </div>
+                `;
+            }
+
+            const item = railwayCases[railwayIndex];
+            const optA = item.isGoodFirst ? item.goodChoice : item.badChoice;
+            const optB = item.isGoodFirst ? item.badChoice : item.goodChoice;
+
+            return `
+                <div class="bg-slate-900/90 p-5 md:p-6 rounded-2xl border border-indigo-700 mb-5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">🚦 Ситуація №${railwayIndex + 1}</div>
+                    <p class="text-base md:text-xl font-bold text-white leading-relaxed">${item.situation}</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <button onclick="answerRailway(${item.isGoodFirst})" class="p-4 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-sm md:text-base rounded-2xl transition text-left border-2 border-indigo-500 shadow-md">
+                        А) ${optA}
+                    </button>
+                    <button onclick="answerRailway(${!item.isGoodFirst})" class="p-4 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-sm md:text-base rounded-2xl transition text-left border-2 border-indigo-500 shadow-md">
+                        Б) ${optB}
+                    </button>
+                </div>
+
+                ${railwayLastFeedback ? `<div class="mt-4 p-4 rounded-xl bg-slate-800/90 border border-amber-400/50 text-sm md:text-base font-semibold text-amber-200 fade-in">${railwayLastFeedback}</div>` : ''}
+            `;
+        }
+
+        function renderEmergencyCard(sc) {
+            const chosen = emergencyResults[sc.id];
+            const isAnswered = chosen !== null;
+            const isCorrect = chosen === sc.correctIdx;
+
+            return `
+                <div class="bg-slate-800/90 p-5 rounded-2xl border-2 ${
+                    !isAnswered ? 'border-slate-700' : isCorrect ? 'border-emerald-400' : 'border-rose-400'
+                } transition">
+                    <div class="text-sm md:text-base font-black text-amber-300 mb-3">${sc.title}</div>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${sc.options.map((opt, idx) => `
+                            <button onclick="answerEmergency('${sc.id}', ${idx}, ${sc.correctIdx})"
+                                class="px-4 py-2.5 rounded-xl font-bold text-sm transition border ${
+                                    isAnswered && idx === sc.correctIdx
+                                        ? 'bg-emerald-600 border-emerald-300 text-white'
+                                        : isAnswered && idx === chosen && idx !== sc.correctIdx
+                                        ? 'bg-rose-600 border-rose-300 text-white'
+                                        : 'bg-slate-700 border-slate-600 hover:border-amber-400 text-white'
+                                }">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    ${isAnswered ? `
+                        <div class="mt-3 p-3 rounded-xl text-sm font-bold fade-in ${
+                            isCorrect ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' : 'bg-rose-950/80 text-rose-300 border border-rose-500/40'
+                        }">
+                            ${isCorrect ? '✅ Правильно! ' : '⚠️ Зверни увагу: '}${sc.note}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function generateFactCard(id, title, body) {
+            return `
+                <div class="interactive-card bg-white border-2 border-indigo-100 hover:border-indigo-400 p-5 rounded-2xl text-left flex flex-col justify-between"
+                     onclick="document.getElementById('fact-${id}').classList.toggle('hidden')">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-lg font-black text-slate-800">${title}</div>
+                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">Відкрити</span>
+                    </div>
+                    <div id="fact-${id}" class="hidden text-sm md:text-base font-medium text-slate-700 bg-indigo-50/60 p-3.5 rounded-xl mt-3 border border-indigo-100 fade-in leading-relaxed">
+                        ${body}
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateQuizHTML(q) {
+            const saved = answeredQuizzes.get(q.id);
+            const btns = q.answers.map((ans, idx) => {
+                let btnClasses = "border-slate-100 hover:bg-indigo-50 hover:border-indigo-200 bg-white text-slate-800";
+                let disabledAttr = "";
+
+                if (saved) {
+                    disabledAttr = "disabled";
+                    if (idx === saved.selectedIdx) {
+                        btnClasses = ans.correct
+                            ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                            : "bg-rose-100 border-rose-500 text-rose-950";
+                    } else if (ans.correct) {
+                        btnClasses = "bg-emerald-50 border-emerald-400 text-emerald-900";
+                    } else {
+                        btnClasses = "bg-slate-50 border-slate-100 text-slate-400 opacity-55 cursor-not-allowed";
+                    }
+                }
+
+                return `
+                    <button ${disabledAttr} onclick="answerQuiz(${q.id}, ${idx})"
+                        class="text-left p-4 md:p-5 text-base md:text-lg font-bold border-2 rounded-2xl transition w-full shadow-sm mb-2.5 ${btnClasses}">
+                        ${ans.text}
+                    </button>
+                `;
+            }).join('');
+
+            const feedbackHTML = saved
+                ? `<div class="mt-3 text-base md:text-lg p-4 rounded-2xl border-2 fade-in ${
+                    saved.isCorrect
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-rose-50 border-rose-300 text-rose-900'
+                }">
+                    <b>${saved.isCorrect ? '✅ Правильно!' : '❌ Помилка!'}</b>
+                    <div class="text-sm md:text-base font-medium mt-1">${saved.reason}</div>
+                </div>`
+                : '';
+
+            return `
+                <div class="mb-7 border-2 border-slate-200 rounded-3xl overflow-hidden shadow-sm bg-white">
+                    <div class="bg-slate-50 p-4 md:p-5 border-b-2 border-slate-100">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 mb-1">${q.title}</div>
+                        <p class="text-base md:text-xl text-slate-900 leading-relaxed font-bold">${q.desc}</p>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex flex-col">${btns}</div>
+                        ${feedbackHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // НАВІГАЦІЯ ТА РЕНДЕР
+        // =========================================================================
+        function initApp() {
+            renderNav();
+            renderContent(true);
+        }
+
+        function renderNav() {
+            const navContainer = document.getElementById('nav-container');
+            navContainer.innerHTML = blocks.map(block => {
+                const isActive = activeBlockId === block.id;
+                const allDone = block.challenges.length > 0 && block.challenges.every(c => completedChallenges.has(c));
+
+                return `
+                    <button onclick="navigate(${block.id})"
+                        class="flex items-center gap-3 text-left shrink-0 md:w-full px-3.5 py-2.5 md:px-4 md:py-3.5 rounded-2xl transition-all duration-200 border-2 ${
+                            isActive
+                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                            : 'bg-white border-transparent text-slate-700 hover:bg-indigo-50 hover:border-indigo-100'
+                        }">
+                        <span class="text-2xl shrink-0">${block.icon}</span>
+                        <div class="min-w-0 flex-grow">
+                            <div class="text-sm md:text-base font-black leading-tight whitespace-nowrap md:whitespace-normal">
+                                ${block.title}
+                            </div>
+                            <div class="text-xs font-medium ${isActive ? 'text-indigo-100' : 'text-slate-400'} hidden md:block">
+                                ${block.subtitle}
+                            </div>
+                        </div>
+                        ${allDone ? `<span class="text-sm shrink-0" title="Усі челенджі блоку виконано">✅</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderContent(resetScroll = false) {
+            const contentArea = document.getElementById('content-area');
+            const prevScroll = contentArea.scrollTop;
+            const prevWinScroll = window.scrollY;
+            const block = blocks.find(b => b.id === activeBlockId);
+            contentArea.innerHTML = block.render();
+
+            if (resetScroll) {
+                contentArea.scrollTop = 0;
+            } else {
+                const firstChild = contentArea.firstElementChild;
+                if (firstChild) {
+                    firstChild.classList.remove('fade-in');
+                }
+                contentArea.scrollTop = prevScroll;
+                window.scrollTo(0, prevWinScroll);
+                requestAnimationFrame(() => {
+                    contentArea.scrollTop = prevScroll;
+                    window.scrollTo(0, prevWinScroll);
+                });
+            }
+        }
+
+        function navigate(id) {
+            activeBlockId = id;
+            renderNav();
+            renderContent(true);
+        }
+
+        function resetAllAndRestart() {
+            score = 0;
+            completedChallenges.clear();
+            answeredQuizzes.clear();
+
+            chornobylIndex = 0;
+            chornobylScore = 0;
+            chornobylFinished = false;
+            chornobylLastFeedback = "";
+
+            currentScramble = "";
+            usedScrambleIndices = [];
+            scrambleSolved = false;
+
+            selectedEnergyIds.clear();
+            energyHeat = 40;
+            energyAppliances = 35;
+            energyWaste = 25;
+            energyPlanFeedback = "";
+
+            mythIndex = 0;
+            mythScore = 0;
+            mythFinished = false;
+            mythLastFeedback = "";
+
+            refusalAnswers.r1 = null;
+            refusalAnswers.r2 = null;
+            refusalAnswers.r3 = null;
+
+            railwayIndex = 0;
+            railwayScore = 0;
+            railwayFinished = false;
+            railwayLastFeedback = "";
+
+            emergencyResults.em1 = null;
+            emergencyResults.em2 = null;
+            emergencyResults.em3 = null;
+
+            document.getElementById('score-display').innerText = '0';
+            document.getElementById('challenges-display').innerText = '0';
+            navigate(1);
+            showToast('🔄 Усі результати скинуто. Починаємо заново!', 'info');
+        }
+
+        // =========================================================================
+        // ЛОГІКА ЧЕЛЕНДЖІВ ТА ВІКТОРИНИ
+        // =========================================================================
+
+        // Челендж 1: Хроніка ЧАЕС
+        function answerChornobyl(isCorrect) {
+            if (chornobylFinished) return;
+            const current = chornobylCases[chornobylIndex];
+
+            if (isCorrect) {
+                chornobylScore++;
+                chornobylLastFeedback = `✅ Правильно! ${current.explanation}`;
+            } else {
+                chornobylLastFeedback = `💡 Запам’ятай: ${current.explanation}`;
+            }
+
+            chornobylIndex++;
+            if (chornobylIndex >= chornobylCases.length) {
+                chornobylFinished = true;
+                markChallengeComplete('c1', 'Хроніка мужності ліквідаторів');
+            }
+            renderContent();
+        }
+
+        function restartChornobyl() {
+            chornobylIndex = 0;
+            chornobylScore = 0;
+            chornobylFinished = false;
+            chornobylLastFeedback = "";
+            renderContent();
+        }
+
+        // Челендж 2: Слово-шифр (ЛІКВІДАТОР)
+        function clickScrambleLetter(idx, letter) {
+            if (scrambleSolved || usedScrambleIndices.includes(idx) || currentScramble.length >= targetWordChornobyl.length) return;
+
+            currentScramble += letter;
+            usedScrambleIndices.push(idx);
+
+            if (currentScramble.length === targetWordChornobyl.length) {
+                if (currentScramble === targetWordChornobyl) {
+                    scrambleSolved = true;
+                    markChallengeComplete('c2', 'Слово шани героям Чорнобиля');
+                }
+            }
+            renderContent();
+        }
+
+        function resetScramble() {
+            currentScramble = "";
+            usedScrambleIndices = [];
+            scrambleSolved = false;
+            renderContent();
+        }
+
+        // Челендж 3: Енергоаудит оселі
+        function toggleEnergyItem(itemId) {
+            const item = energyItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (!item.smart) {
+                showToast(`⚠️ ${item.name}: ${item.note}`, 'warning');
+                return;
+            }
+
+            if (selectedEnergyIds.has(itemId)) {
+                selectedEnergyIds.delete(itemId);
+            } else {
+                selectedEnergyIds.add(itemId);
+                showToast(`💡 Чудово! ${item.note}`, 'info');
+            }
+
+            if (selectedEnergyIds.size === 6) {
+                markChallengeComplete('c3', 'Енергоаудит оселі');
+            }
+            renderContent();
+        }
+
+        // Челендж 4: Оптимізація енергобалансу
+        function adjustEnergy(bucket, delta) {
+            if (bucket === 'heat') {
+                energyHeat = Math.max(0, Math.min(100, energyHeat + delta));
+            } else if (bucket === 'app') {
+                energyAppliances = Math.max(0, Math.min(100, energyAppliances + delta));
+            } else if (bucket === 'waste') {
+                energyWaste = Math.max(0, Math.min(100, energyWaste + delta));
+            }
+            energyPlanFeedback = "";
+            renderContent();
+        }
+
+        function verifyEnergyPlan() {
+            const total = energyHeat + energyAppliances + energyWaste;
+            if (total !== 100) {
+                energyPlanFeedback = `⚠️ Зараз загальний баланс дорівнює <b>${total}</b>. Відрегулюй значення так, щоб сума становила рівно <b>100</b>!`;
+                renderContent();
+                return;
+            }
+
+            if (energyWaste > 10) {
+                energyPlanFeedback = `⚠️ Занадто високі марні втрати (${energyWaste})! Зменш втрати та режим очікування до <b>10 або менше</b>.`;
+                renderContent();
+                return;
+            }
+
+            if (energyHeat < 40 || energyAppliances < 40) {
+                energyPlanFeedback = `💡 Направ заощаджену енергію на корисні потреби: «Тепло» та «Корисне освітлення й техніка» мають становити не менше <b>40</b> кожне.`;
+                renderContent();
+                return;
+            }
+
+            energyPlanFeedback = `🎉 <b>Ідеальний енергобаланс!</b> Ти скоротив марні втрати до мінімуму (${energyWaste}) і забезпечив комфортне тепло (${energyHeat}) та розумне освітлення (${energyAppliances}).`;
+            markChallengeComplete('c4', 'Оптимізація енергобалансу');
+            renderContent();
+        }
+
+        // Челендж 5: Детектор міфів про нікотин та алкоголь
+        function answerMyth(userSaysTruth) {
+            if (mythFinished) return;
+            const current = healthMyths[mythIndex];
+            const isCorrect = current.isTruth === userSaysTruth;
+
+            if (isCorrect) {
+                mythScore++;
+                mythLastFeedback = `✅ Точно! ${current.explanation}`;
+            } else {
+                mythLastFeedback = `❌ Зверни увагу: ${current.explanation}`;
+            }
+
+            mythIndex++;
+            if (mythIndex >= healthMyths.length) {
+                mythFinished = true;
+                markChallengeComplete('c5', 'Детектор міфів про нікотин та алкоголь');
+            }
+            renderContent();
+        }
+
+        function restartMyth() {
+            mythIndex = 0;
+            mythScore = 0;
+            mythFinished = false;
+            mythLastFeedback = "";
+            renderContent();
+        }
+
+        // Челендж 6: Тренажер впевненого «НІ»
+        function answerRefusal(id, idx, correctIdx) {
+            refusalAnswers[id] = idx;
+            const allCorrect = Object.values(refusalAnswers).every(v => v === 0);
+            if (allCorrect) {
+                markChallengeComplete('c6', 'Тренажер впевненого «НІ»');
+            }
+            renderContent();
+        }
+
+        // Челендж 7: Патруль залізничної безпеки
+        function answerRailway(isGoodChoice) {
+            if (railwayFinished) return;
+            const current = railwayCases[railwayIndex];
+
+            if (isGoodChoice) {
+                railwayScore++;
+                railwayLastFeedback = `✅ Правильно! ${current.explanation}`;
+            } else {
+                railwayLastFeedback = `⚠️ Небезпечно! ${current.explanation}`;
+            }
+
+            railwayIndex++;
+            if (railwayIndex >= railwayCases.length) {
+                railwayFinished = true;
+                markChallengeComplete('c7', 'Патруль залізничної безпеки');
+            }
+            renderContent();
+        }
+
+        function restartRailway() {
+            railwayIndex = 0;
+            railwayScore = 0;
+            railwayFinished = false;
+            railwayLastFeedback = "";
+            renderContent();
+        }
+
+        // Челендж 8: Диспетчер екстреного реагування
+        function answerEmergency(id, idx, correctIdx) {
+            emergencyResults[id] = idx;
+            const allSolved = emergencyScenarios.every(sc => emergencyResults[sc.id] === sc.correctIdx);
+            if (allSolved) {
+                markChallengeComplete('c8', 'Диспетчер екстреного реагування');
+            }
+            renderContent();
+        }
+
+        // Челендж 9: Стіна класу
+        let selectedBadge = '🕯️';
+
+        function selectCardBadge(btn, badge) {
+            selectedBadge = badge;
+            document.querySelectorAll('.badge-opt').forEach(b => {
+                b.className = 'badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition bg-slate-800 border-slate-700 hover:border-slate-500';
+            });
+            btn.className = 'badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition bg-indigo-600 border-amber-400 scale-105';
+        }
+
+        function fillTemplate(text) {
+            const area = document.getElementById('card-text');
+            if (area) area.value = text;
+        }
+
+        function addWallCard() {
+            const categoryEl = document.getElementById('card-category');
+            const authorEl = document.getElementById('card-author');
+            const textEl = document.getElementById('card-text');
+
+            const text = textEl.value.trim();
+            if (!text) {
+                showToast('✍️ Напиши свою думку або обери один із готових шаблонів!', 'warning');
+                return;
+            }
+
+            wallCards.unshift({
+                category: categoryEl.value,
+                badge: selectedBadge,
+                author: authorEl.value.trim() || 'Учень класу',
+                text: text
+            });
+
+            markChallengeComplete('c9', 'Картка на стіну класу');
+            renderContent();
+        }
+
+        // Логіка Вікторини
+        function answerQuiz(quizId, selectedIdx) {
+            if (answeredQuizzes.has(quizId)) return;
+
+            const question = quizData.find(q => q.id === quizId);
+            if (!question) return;
+
+            const chosen = question.answers[selectedIdx];
+            if (chosen.correct) {
+                score++;
+                document.getElementById('score-display').innerText = score;
+            }
+
+            answeredQuizzes.set(quizId, {
+                selectedIdx,
+                isCorrect: chosen.correct,
+                reason: chosen.reason
+            });
+
+            renderContent();
+        }
+
+        // Старт сервісу
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
